@@ -1,0 +1,71 @@
+name: Claude PR Review
+
+# Advisory review by Claude Code. It runs the .claude/skills/ios-pr-review skill and only posts comments:
+# it never approves, blocks, edits, or pushes.
+# It runs when a PR is opened, reopened, or marked ready for review, and again whenever someone with
+# write access comments "@claude review" on the PR.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  # A new review of the same PR replaces one in progress. Other PR comments get a unique group,
+  # so they can't cancel a running review.
+  group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}-${{ (github.event_name == 'issue_comment' && !startsWith(github.event.comment.body, '@claude review')) && github.run_id || 'review' }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude review
+    if: >-
+      (github.event_name == 'pull_request' &&
+        !github.event.pull_request.draft &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' &&
+        github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, '@claude review'))
+    # A static review doesn't need a macOS runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+
+    steps:
+      - name: Check out base branch (review rules come from here)
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: Check out PR code into pr-head/
+        uses: actions/checkout@v6
+        with:
+          ref: refs/pull/${{ env.PR_NUMBER }}/head
+          path: pr-head
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Remove the PR's own Claude config
+        # Claude Code loads CLAUDE.md and .claude/ from folders it reads, so a PR could otherwise
+        # change its own review rules. Changes to these files are still reviewed from the diff.
+        run: rm -rf pr-head/CLAUDE.md pr-head/CLAUDE.local.md pr-head/AGENTS.md pr-head/.claude pr-head/.mcp.json
+
+      - name: Review with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: /ios-pr-review ${{ env.PR_NUMBER }} --comment
+          claude_args: >-
+            --model claude-opus-5-5
+            --max-turns 60
+            --permission-mode default
+            --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(gh api repos/{owner}/{repo}/pulls/*/comments*),mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Edit,Write,NotebookEdit"

@@ -61,6 +61,21 @@ xcodebuild test \
 
 UI tests are intentionally excluded from the first CI pass. They will be added after the M4 CI hardening ticket stabilizes simulator destinations and smoke flows.
 
+### Automated PR Review
+
+Every pull request also gets an advisory review from Claude Code. The workflow is `.github/workflows/claude-pr-review.yml`.
+
+- **When it runs:** when a PR is opened, reopened or marked ready for review. It runs again whenever someone with write access comments `@claude review`. Draft PRs and PRs from forks are skipped.
+- **What it checks:** correctness, the Clean Architecture layer rules, Swift concurrency and memory, security and privacy, tests, SwiftUI and performance, accessibility, naming, and PR hygiene.
+- **What it posts:** inline comments for serious issues, with suggested fixes, plus one summary comment. It never approves, blocks merging, or pushes code.
+- **Where the review rules live:** `.claude/skills/ios-pr-review/` and `CLAUDE.md`. To see a review locally without posting it, run `/ios-pr-review <pr-number>` in Claude Code.
+
+One-time setup for the repository (already done for `arijits95/chatty`):
+
+1. Install the [Claude GitHub App](https://github.com/apps/claude) on the repository.
+2. Run `claude setup-token`. This needs a Claude Pro, Max, Ultra, Team or Enterprise plan.
+3. Save the token as a repository secret with `gh secret set CLAUDE_CODE_OAUTH_TOKEN`, pasting it when prompted. Never pass the token on the command line or commit it.
+
 ## Development Workflow
 
 - Use GitHub issues for stories and feature tickets.
