@@ -67,7 +67,7 @@ Every pull request also gets an advisory review from Claude Code. The workflow i
 
 - **When it runs:** when a PR is opened, reopened or marked ready for review. It runs again whenever someone with write access comments `@claude review`. Draft PRs and PRs from forks are skipped.
 - **What it checks:** correctness, the Clean Architecture layer rules, Swift concurrency and memory, security and privacy, tests, SwiftUI and performance, accessibility, naming, and PR hygiene.
-- **What it posts:** inline comments for serious issues, with suggested fixes, plus one summary comment. It never approves, blocks merging, or pushes code.
+- **What it posts:** inline comments for serious issues, with suggested fixes, plus one summary review with the "Comment" status, so Claude is listed under the PR's Reviewers. It never approves, requests changes, blocks merging, or pushes code.
 - **Where the review rules live:** `.claude/skills/ios-pr-review/` and `CLAUDE.md`. To see a review locally without posting it, run `/ios-pr-review <pr-number>` in Claude Code.
 
 One-time setup for the repository (already done for `arijits95/chatty`):
