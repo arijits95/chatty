@@ -5,8 +5,8 @@ Chatty keeps authentication behind app-owned repositories and use cases so devel
 ## Development Strategy
 
 - Use the `development` environment for Firebase-backed local work.
-- Use the `demo` environment for Firebase-free local runs, tests, and screenshots.
-- Add a `DemoAuthRepository` when implementing auth contracts so local runs, tests, and screenshots work without Firebase.
+- Use the `demo` build for Firebase-free local work, tests, and screenshots.
+- Add a `DemoAuthRepository` when implementing auth contracts so the `demo` build, tests, and screenshots work without Firebase.
 - Build SwiftUI previews from fakes defined in the Presentation layer, not from `DemoAuthRepository` (see `CLAUDE.md`).
 - Use Firebase only inside Data/Infrastructure implementations.
 - Keep Domain and Presentation free of Firebase SDK imports.

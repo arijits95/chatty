@@ -38,7 +38,7 @@ Apply the layer table and rules in CLAUDE.md. Cite them in comments instead of r
   - `Application/` may only call `FirebaseApp.configure()` and forward `UIApplicationDelegate` callbacks.
   - It must not create data sources, call services or run auth flows.
 - Repository protocols return entities, never DTOs, `@Model` classes or Firebase types. Data maps backend errors to app-owned errors such as `AuthError`.
-- Presentation depends on use-case protocols. Concrete types are created only in `AppDependencies`.
+- Presentation depends on use-case protocols. Concrete Domain and Data types (`*UseCaseImpl`, repositories, data sources) are created only in `AppDependencies`.
 - A new repository protocol comes with a `Demo…` implementation, so the `demo` build and tests work without Firebase.
 - `#Preview` blocks build their view models from fakes defined in Presentation, never from `AppDependencies` or a `Demo…` repository.
 - Business rules belong in Domain, not in views or view models. Examples: validation, choosing which participant to display, and sorting policy.
