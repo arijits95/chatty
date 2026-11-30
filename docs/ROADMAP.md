@@ -12,7 +12,7 @@ Chatty is a native SwiftUI portfolio chat app. The v1 release uses Firebase firs
 
 ## M1 Auth + Profile
 - Firebase SDK and app configuration.
-- Phone OTP sign-in flow using Firebase test phone numbers, reCAPTCHA fallback, and demo auth for Firebase-free previews/screenshots.
+- Phone OTP sign-in flow using Firebase test phone numbers, reCAPTCHA fallback, and demo auth for Firebase-free local runs and screenshots.
 - Session persistence and auth routing.
 - Profile setup, avatar upload, remote profile storage, and local cache.
 
