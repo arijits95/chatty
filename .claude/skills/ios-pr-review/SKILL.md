@@ -53,7 +53,7 @@ For each candidate:
 - If an earlier **inline** comment already raised it and that code hasn't changed, don't post it again. List it under "Still open from earlier reviews". A finding that earlier reviews mentioned only in their summary should now be posted inline.
 - Merge duplicates.
 
-Rate each finding Blocker, Major or Nit using the definitions in `checklist.md`. If you're unsure between two levels, choose the lower one. Fewer, correct findings beat many speculative ones.
+Rate each finding Blocker, Major or Minor using the definitions in `checklist.md`. If you're unsure between two levels, choose the lower one. Fewer, correct findings beat many speculative ones.
 
 ## 5. Output
 
@@ -61,13 +61,13 @@ Rate each finding Blocker, Major or Nit using the definitions in `checklist.md`.
 
 Print the review in the terminal and post nothing. Include:
 - the verdict line;
-- each finding, grouped by severity (Blocker, Major, Nit), with `path:line`, area, problem, why it matters, and the fix;
+- each finding, grouped by severity (Blocker, Major, Minor), with `path:line`, area, problem, why it matters, and the fix;
 - the area table.
 
 ### With `--comment`
 
 **1. Inline comments**
-- Post every verified finding inline, on the line it's about, tagged with its severity: `[Blocker]`, `[Major]` or `[Nit]`.
+- Post every verified finding inline, on the line it's about, tagged with its severity: `[Blocker]`, `[Major]` or `[Minor]`.
 - Post at most 15, most severe first. Findings beyond that go in the summary under "Not posted inline".
 - Use `mcp__github_inline_comment__create_inline_comment` with `confirmed: true`.
 - Attach each comment to a line in the PR's new code that's part of the diff, because GitHub can't attach a comment to a line outside it. A finding with no such line goes in the summary under "Not posted inline". Examples are a missing file or test, a problem with the PR description, or an unchanged line.
@@ -82,10 +82,10 @@ Print the review in the terminal and post nothing. Include:
   **Fix:** <what to change>
   ```
 
-- Keep Nit comments to one or two sentences:
+- Keep Minor comments to one or two sentences:
 
   ```
-  **[Nit] Naming:** <the issue and the suggested change>
+  **[Minor] Naming:** <the issue and the suggested change>
   ```
 
 - If the fix is a small edit to exactly the commented lines, end the comment with a GitHub suggestion block. A suggestion block is a fenced block whose info string is `suggestion`; it holds the complete replacement for those lines, and it must compile. Otherwise, give a short code snippet or a description.
@@ -100,7 +100,7 @@ Print the review in the terminal and post nothing. Include:
 <!-- claude-ios-review -->
 ## Claude iOS review
 
-**Verdict:** <"No issues found." or "N blocker(s), M major(s), K nit(s); see inline comments."> Reviewed at `<short head sha>`.
+**Verdict:** <"No issues found." or "N blocker(s), M major(s), K minor(s); see inline comments."> Reviewed at `<short head sha>`.
 
 | Area | Result |
 |---|---|
@@ -110,12 +110,12 @@ Print the review in the terminal and post nothing. Include:
 | Security & privacy | ✅ |
 | Tests | ✅ |
 | SwiftUI & performance | ✅ |
-| Accessibility & text | 💡 2 nits |
+| Accessibility & text | 💡 2 minor |
 | Naming & readability | ✅ |
 | PR hygiene | ✅ |
 
 ### Not posted inline
-- `path/File.swift:42`: [Nit] <finding> (no diff line to attach it to, or over the 15-comment limit)
+- `path/File.swift:42`: [Minor] <finding> (no diff line to attach it to, or over the 15-comment limit)
 
 ### Still open from earlier reviews
 - <finding>, `path:line`
@@ -126,4 +126,4 @@ Print the review in the terminal and post nothing. Include:
 <sub>Advisory review by Claude; it doesn't block merging. Comment `@claude review` to re-run after new commits.</sub>
 ```
 
-Use ✅ for no findings, 🛑 for Blockers, ⚠️ for Majors and 💡 for Nits. Use "n/a" for areas the PR doesn't touch, such as SwiftUI in a Domain-only PR.
+Use ✅ for no findings, 🛑 for Blockers, ⚠️ for Majors and 💡 for Minors. Use "n/a" for areas the PR doesn't touch, such as SwiftUI in a Domain-only PR.
