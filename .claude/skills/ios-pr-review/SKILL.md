@@ -49,11 +49,11 @@ For each candidate:
 - Re-read the exact code at the PR head and confirm the problem is real. If you can't point to the line and describe how it fails, drop it.
 - Drop it if the PR didn't add or change that code and doesn't make it worse. Pre-existing problems go only in the summary's "Noticed, not introduced by this PR" list, at most 3.
 - Drop it if CLAUDE.md already lists it under "Existing code that breaks these rules" (tracked in #13) and the PR doesn't make it worse.
-- Drop formatting and whitespace nits.
-- If an earlier review already raised it and that code hasn't changed, don't post it again. List it under "Still open from earlier reviews".
+- Drop formatting and whitespace issues. A linter should own those.
+- If an earlier **inline** comment already raised it and that code hasn't changed, don't post it again. List it under "Still open from earlier reviews". A finding that earlier reviews mentioned only in their summary should now be posted inline.
 - Merge duplicates.
 
-Rate each finding Blocker, Major or Minor using the definitions in `checklist.md`. If you're unsure between two levels, choose the lower one. Fewer, correct findings beat many speculative ones.
+Rate each finding Blocker, Major or Nit using the definitions in `checklist.md`. If you're unsure between two levels, choose the lower one. Fewer, correct findings beat many speculative ones.
 
 ## 5. Output
 
@@ -61,16 +61,18 @@ Rate each finding Blocker, Major or Minor using the definitions in `checklist.md
 
 Print the review in the terminal and post nothing. Include:
 - the verdict line;
-- each finding, grouped by severity, with `path:line`, area, problem, why it matters, and the fix;
-- the area table;
-- the Minor suggestions.
+- each finding, grouped by severity (Blocker, Major, Nit), with `path:line`, area, problem, why it matters, and the fix;
+- the area table.
 
 ### With `--comment`
 
 **1. Inline comments**
-- Post Blocker and Major findings only, at most 10. If there are more, post the most severe and count the rest in the summary.
-- Use `mcp__github_inline_comment__create_inline_comment` with `confirmed: true`, anchored to the line in the PR's new code. Never repeat an earlier inline comment.
-- Format each comment like this:
+- Post every verified finding inline, on the line it's about, tagged with its severity: `[Blocker]`, `[Major]` or `[Nit]`.
+- Post at most 15, most severe first. Findings beyond that go in the summary under "Not posted inline".
+- Use `mcp__github_inline_comment__create_inline_comment` with `confirmed: true`.
+- Attach each comment to a line in the PR's new code that's part of the diff, because GitHub can't attach a comment to a line outside it. A finding with no such line goes in the summary under "Not posted inline". Examples are a missing file or test, a problem with the PR description, or an unchanged line.
+- Never repeat an earlier inline comment.
+- Format Blocker and Major comments like this:
 
   ```
   **[Major] Concurrency:** <the problem in one or two sentences>
@@ -80,19 +82,25 @@ Print the review in the terminal and post nothing. Include:
   **Fix:** <what to change>
   ```
 
+- Keep Nit comments to one or two sentences:
+
+  ```
+  **[Nit] Naming:** <the issue and the suggested change>
+  ```
+
 - If the fix is a small edit to exactly the commented lines, end the comment with a GitHub suggestion block. A suggestion block is a fenced block whose info string is `suggestion`; it holds the complete replacement for those lines, and it must compile. Otherwise, give a short code snippet or a description.
 
 **2. One summary review**
 - Post the summary as a review with the Comment status, so Claude is listed under the PR's Reviewers. Use exactly `gh pr review <N> --comment --body-file - <<'EOF' … EOF`.
 - Never use `--approve` or `--request-changes`. They're not on the allowlist and will be blocked.
-- If the inline comment tool isn't available, for example when running locally, put the Blocker and Major findings in the summary instead.
-- Leave out empty sections and keep the comment under about 40 lines. Format:
+- If the inline comment tool isn't available, for example when running locally, put every finding in the summary instead.
+- Don't repeat findings that were posted inline. Leave out empty sections and keep the summary under about 40 lines. Format:
 
 ```markdown
 <!-- claude-ios-review -->
 ## Claude iOS review
 
-**Verdict:** <"No blockers or majors found." or "N blocker(s), M major(s), see inline comments."> Reviewed at `<short head sha>`.
+**Verdict:** <"No issues found." or "N blocker(s), M major(s), K nit(s); see inline comments."> Reviewed at `<short head sha>`.
 
 | Area | Result |
 |---|---|
@@ -102,12 +110,12 @@ Print the review in the terminal and post nothing. Include:
 | Security & privacy | ✅ |
 | Tests | ✅ |
 | SwiftUI & performance | ✅ |
-| Accessibility & text | 💡 2 minor |
+| Accessibility & text | 💡 2 nits |
 | Naming & readability | ✅ |
 | PR hygiene | ✅ |
 
-### Minor suggestions
-- `path/File.swift:42`: <suggestion> (at most 8)
+### Not posted inline
+- `path/File.swift:42`: [Nit] <finding> (no diff line to attach it to, or over the 15-comment limit)
 
 ### Still open from earlier reviews
 - <finding>, `path:line`
@@ -118,4 +126,4 @@ Print the review in the terminal and post nothing. Include:
 <sub>Advisory review by Claude; it doesn't block merging. Comment `@claude review` to re-run after new commits.</sub>
 ```
 
-Use ✅ for no findings, 🛑 for Blockers, ⚠️ for Majors and 💡 for Minors. Use "n/a" for areas the PR doesn't touch, such as SwiftUI in a Domain-only PR.
+Use ✅ for no findings, 🛑 for Blockers, ⚠️ for Majors and 💡 for Nits. Use "n/a" for areas the PR doesn't touch, such as SwiftUI in a Domain-only PR.

@@ -100,7 +100,7 @@ Don't copy these patterns. Fixing them is tracked in issue #13, scheduled for wh
   - Automatically when a PR is opened, reopened or marked ready for review.
   - On demand, when someone with write access comments `@claude review`.
   - Draft PRs and PRs from forks are skipped.
-- **What it posts:** it's advisory. It posts inline comments for Blocker and Major findings, with suggested fixes, plus one summary review with the "Comment" status, so Claude is listed under the PR's Reviewers. It never approves, requests changes, blocks, edits or pushes.
+- **What it posts:** it's advisory. It posts an inline comment on the exact line for each verified finding, tagged `[Blocker]`, `[Major]` or `[Nit]` with a suggested fix (at most 15). It also posts one summary review with the "Comment" status, so Claude is listed under the PR's Reviewers. It never approves, requests changes, blocks, edits or pushes.
 - **Where the rules live:** this file, plus `.claude/skills/ios-pr-review/checklist.md` for the per-area checks. When a rule here changes, check that the checklist still agrees.
 - **When changes apply:** the action loads `CLAUDE.md` and `.claude/` from the base branch, so changes to the rules or the reviewer take effect only after they merge to `main`. A PR that edits the review workflow itself can't be reviewed by it.
 - **Running it locally:** `/ios-pr-review <pr#>` prints a review without posting anything.
