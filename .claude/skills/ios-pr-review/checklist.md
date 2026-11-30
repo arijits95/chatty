@@ -6,7 +6,7 @@ Go through these areas in order. Each check says what to look for in Chatty spec
 
 - **Blocker:** the change will crash, lose or corrupt data, leak credentials or personal data, commit a secret, or break the build or tests.
 - **Major:** a real bug in an edge case, a break of the CLAUDE.md layer rules, a concurrency or memory hazard, new Domain/Data/view-model logic without tests, a screen missing its loading, empty or error state, or an unmet acceptance criterion.
-- **Nit:** readability, naming, accessibility polish, strings that need preparing for localization, or small simplifications. Formatting and whitespace are never flagged, not even as nits.
+- **Minor:** readability, naming, accessibility polish, strings that need preparing for localization, or small simplifications. Formatting and whitespace are never flagged, not even as Minor findings.
 
 Every finding is posted inline on its line, tagged with its severity.
 
@@ -103,7 +103,7 @@ Apply the layer table and rules in CLAUDE.md. Cite them in comments instead of r
   - layouts wrap instead of cutting off important text.
 - State isn't shown by color alone. Pair color with text, a badge or an accessibility value.
 - Tap targets are at least 44×44 pt.
-- Hardcoded on-screen strings are Nit only, as preparation for localization. Accessibility and polish are scheduled for milestone M4.
+- Hardcoded on-screen strings are Minor only, as preparation for localization. Accessibility and polish are scheduled for milestone M4.
 
 ## 8. Naming and readability
 
@@ -128,7 +128,7 @@ Apply the layer table and rules in CLAUDE.md. Cite them in comments instead of r
 - `Info.plist`: the PR explains every new key, URL scheme, ATS setting and permission.
 - `Package.resolved` and new SPM dependencies: the PR justifies each new dependency, which must be pinned and come from a reputable source.
 - Nothing that should be ignored is committed: `xcuserdata/`, `.DS_Store`, `GoogleService-Info*.plist`, build output.
-- The PR is a reviewable size. If it mixes unrelated changes, say so (Nit) and suggest how to split it.
+- The PR is a reviewable size. If it mixes unrelated changes, say so (Minor) and suggest how to split it.
 
 ## Don't flag
 
