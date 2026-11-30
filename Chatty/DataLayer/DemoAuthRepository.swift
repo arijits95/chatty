@@ -7,7 +7,8 @@
 
 import Foundation
 
-/// Firebase-free auth for the `demo` environment, previews, tests, and screenshots.
+/// Firebase-free auth for the `demo` environment, tests, and screenshots.
+/// SwiftUI previews use fakes defined in Presentation instead (see CLAUDE.md).
 /// Any phone number gets an OTP, and `DemoAuthRepository.verificationCode` signs in.
 final class DemoAuthRepository: AuthRepository {
     static let verificationCode = "123456"
@@ -15,7 +16,7 @@ final class DemoAuthRepository: AuthRepository {
     private var session: AuthSessionEntity?
     private var observers: [UUID: AsyncStream<AuthSessionEntity?>.Continuation] = [:]
 
-    /// Pass a `session` to start signed in, e.g. for previews of the main app.
+    /// Pass a `session` to start signed in, e.g. to run the demo build or tests as a signed-in user.
     init(session: AuthSessionEntity? = nil) {
         self.session = session
     }
