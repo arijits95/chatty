@@ -111,7 +111,7 @@ Firebase Phone Auth on iOS can use silent APNs notifications to verify that the 
 
 - Configure Firebase Authentication test phone numbers with fixed OTP codes, such as `123456`.
 - Use Firebase's reCAPTCHA fallback for environments where silent APNs verification is unavailable.
-- Keep auth behind app-owned repository/use-case protocols so a `DemoAuthRepository` can support local previews, tests, and screenshots without Firebase or APNs.
+- Keep auth behind app-owned repository/use-case protocols so a `DemoAuthRepository` can support the demo build, tests, and screenshots without Firebase or APNs. SwiftUI previews use fakes defined in the Presentation layer instead.
 
 Production message push notifications and silent APNs verification should be treated as a later capability that is blocked until an Apple Developer account is available.
 

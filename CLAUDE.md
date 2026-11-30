@@ -46,13 +46,13 @@ The app uses Clean Architecture, and dependencies point inward only: **Presentat
 - **Data:**
   - Repository implementations conform to Domain protocols and map results to entities at that boundary (`toDomain()`).
   - Remote DTOs are in `RemoteDataSource/DataTransferObjects/`. Local persistence is a SwiftData `@ModelActor` (`LocalDataSourceImpl`) over the `@Model` classes in `LocalDataSource/DataModels/`.
-  - `DemoChatRepository` and `DemoAuthRepository` are the working in-memory backends. Every new repository protocol needs a `Demo…` implementation, so previews, tests and screenshots run without Firebase or APNs.
+  - `DemoChatRepository` and `DemoAuthRepository` are the working in-memory backends. Every new repository protocol needs a `Demo…` implementation, so the `demo` build, tests and screenshots run without Firebase or APNs. SwiftUI previews don't use them (see Presentation).
   - `ChatRepositoryImpl` (the Firebase/custom path) is still a stub.
 - **Presentation:**
   - View models depend on use-case protocols and expose Combine `AnyPublisher`s backed by `CurrentValueSubject`s. Views copy those values into `@State` with `.onReceive`.
   - Screen state is an enum, e.g. `ChatListState` (`idle`, `loading`, `loaded`, `empty`, `failed`). Every screen must handle the loading, empty and error states.
   - View models map entities to display models such as `ChatListItemData`.
-  - Previews should use fakes defined in Presentation, not `AppDependencies` or a `Demo…Repository`.
+  - Previews build their view models from fakes defined in Presentation, such as a stub use case. They never use `AppDependencies` or a `Demo…` repository: preview code compiles into the app target, so those references would make Presentation depend on Application or Data.
 - **Application:**
   - `AppEnvironment.swift` reads `CHATTY_ENVIRONMENT` from Info.plist. The `INFOPLIST_KEY_CHATTY_ENVIRONMENT` build setting sets it: **Debug = `demo`, Release = `production`**. A missing or invalid value falls back to `demo`.
   - That environment maps to a `BackendKind`: `demo` → `.demo`, and `development`/`production` → `.firebase`.
