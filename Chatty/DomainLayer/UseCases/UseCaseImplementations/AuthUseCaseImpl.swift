@@ -67,7 +67,10 @@ final class AuthUseCaseImpl: RequestOTPUseCase, VerifyOTPUseCase, ObserveAuthSta
     // MARK: - Helpers
 
     private static func failedState(for error: Error) -> AuthState {
-        .failed(error as? AuthError ?? .unknown)
+        if error is CancellationError {
+            return .failed(.cancelled)
+        }
+        return .failed(error as? AuthError ?? .unknown)
     }
 
     /// Strips whitespace and `-().` and returns the number in E.164 form (`+`, then 7–15 digits
