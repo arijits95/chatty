@@ -34,7 +34,8 @@ jobs:
         run: |
           # Docs-only paths. Any other changed file counts as code and runs the build.
           DOCS_PATTERN='\.md$|^docs/|^\.claude/|^\.github/ISSUE_TEMPLATE/'
-          if ! files="$(git diff --name-only "$BASE" "$GITHUB_SHA")"; then
+          # --no-renames lists both paths of a rename, so moving a source file into docs/ still builds.
+          if ! files="$(git diff --no-renames --name-only "$BASE" "$GITHUB_SHA")"; then
             echo "Couldn't list the changed files, so running the build to be safe."
             echo "code=true" >> "$GITHUB_OUTPUT"
             exit 0
