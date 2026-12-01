@@ -78,7 +78,7 @@ Don't copy these patterns. Fixing them is tracked in issue #13, scheduled for wh
 
 ## Build settings that affect how code must be written
 
-- **Swift 6 language mode with complete concurrency checking** on every target (`SWIFT_VERSION = 6.0`, `SWIFT_STRICT_CONCURRENCY = complete`), so data races are compile errors, not warnings. These settings need Xcode 26 or later (a Swift 6.2+ compiler).
+- **Swift 6 language mode with complete concurrency checking** on every target (`SWIFT_VERSION = 6.0`, `SWIFT_STRICT_CONCURRENCY = complete`), so data races are compile errors, not warnings. The project needs Xcode 26 or later (a Swift 6.2+ compiler) for approachable concurrency and default actor isolation below.
 - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is on for the app target, together with approachable concurrency (`SWIFT_APPROACHABLE_CONCURRENCY = YES`). Every type and function is implicitly `@MainActor`, including Domain and Data types, so use cases and repositories run on the main actor unless marked otherwise.
   - Code that's called from another actor needs an explicit `nonisolated`. Examples: `toPersistableModel()`, which is called inside the `LocalDataSourceImpl` actor, and `AppEnvironment.current`.
   - `nonisolated` doesn't move work off the main thread. With approachable concurrency, a `nonisolated async` function runs on its caller's actor. Mark a function `@concurrent` to run it off the main actor.
