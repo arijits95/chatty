@@ -26,7 +26,7 @@ xcodebuild test ... -only-testing:"ChattyTests/ChatListViewModelTests/fetchChats
 
 On a Mac with several simulator runtimes, the `SIMULATOR_NAME` lookup can pick an iPhone that exists only on an older runtime and fail with "Unable to find a device". If that happens, find an iPhone's id with `xcodebuild -project Chatty.xcodeproj -scheme Chatty -showdestinations` and pass `-destination "id=<udid>"` instead.
 
-There is no linter or formatter configured. CI (`.github/workflows/ios-ci.yml`) runs the command above on `macos-latest` for PRs and pushes to `main`. The `iOS CI / Build and test` check is expected to pass before merging.
+There is no linter or formatter configured. CI (`.github/workflows/ios-ci.yml`) runs the command above on `macos-latest` for PRs and pushes to `main`. The `iOS CI / Build and test` check is required before merging, on a branch that's up to date with `main` (see `docs/BRANCH_PROTECTION.md`).
 
 ## Architecture
 
@@ -114,6 +114,6 @@ This is a solo-contributor flow (see `docs/PROJECT_BOARD.md`):
 1. A roadmap item becomes a story issue, which is split into feature tickets.
 2. Each ticket gets its own branch off `main`, named `feature/<issue#>-<short-name>`.
 3. Each branch gets a small PR that uses `.github/pull_request_template.md` and is scoped to one ticket.
-4. The PR is merged once CI is green.
+4. The PR is merged once CI is green. `main` accepts changes only through PRs, and its history is linear, so merge with squash or rebase, never a merge commit. The branch is deleted automatically on merge. The full rules are in `docs/BRANCH_PROTECTION.md`.
 
 Update the README and docs whenever setup, behavior or architecture changes.
