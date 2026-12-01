@@ -47,6 +47,8 @@ If no environment is provided, Chatty defaults to `demo`. The current M0 impleme
 
 GitHub Actions runs the iOS CI workflow on pull requests and pushes to `main`.
 
+Changes that touch only docs (`*.md` files, `docs/`, `.claude/` and `.github/ISSUE_TEMPLATE/`) skip the build. The `Build and test` check then shows as skipped, which counts as passing, so docs PRs merge in seconds. Any other change, including one to the workflow itself, runs the full build and unit tests.
+
 Local equivalent:
 
 ```sh

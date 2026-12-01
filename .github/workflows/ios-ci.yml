@@ -13,8 +13,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check whether anything other than docs changed
+        id: filter
+        env:
+          # A PR compares with its base commit; a push to main compares with the previous main.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Docs-only paths. Any other changed file counts as code and runs the build.
+          DOCS_PATTERN='\.md$|^docs/|^\.claude/|^\.github/ISSUE_TEMPLATE/'
+          # --no-renames lists both paths of a rename, so moving a source file into docs/ still builds.
+          if ! files="$(git diff --no-renames --name-only "$BASE" "$GITHUB_SHA")"; then
+            echo "Couldn't list the changed files, so running the build to be safe."
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # List the non-docs files rather than using `grep -qv`, which some grep builds get wrong.
+          code_files="$(grep -vE "$DOCS_PATTERN" <<< "$files" || true)"
+          if [ -n "$code_files" ]; then
+            echo "Code changed, so Build and test will run:"
+            echo "$code_files"
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only docs changed, so Build and test will be skipped:"
+            echo "$files"
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-test:
+    # Keep this name: "Build and test" is the required check in the "Protect main" ruleset.
+    # A job skipped by its own `if:` counts as passing, which lets docs-only PRs merge.
     name: Build and test
+    needs: changes
+    # Run unless the changes job succeeded and found only docs. If that job fails, build anyway.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: macos-latest
     timeout-minutes: 30
 
