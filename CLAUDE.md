@@ -28,6 +28,8 @@ On a Mac with several simulator runtimes, the `SIMULATOR_NAME` lookup can pick a
 
 There is no linter or formatter configured. CI (`.github/workflows/ios-ci.yml`) runs the command above on `macos-latest` for PRs and pushes to `main`. The `iOS CI / Build and test` check is expected to pass before merging.
 
+CI skips the build for changes that touch only docs: `*.md` files anywhere, `docs/`, `.claude/` and `.github/ISSUE_TEMPLATE/`. A `Detect code changes` job decides this, and `Build and test` then shows as skipped, which counts as passing. Any other change, including one to `ios-ci.yml` itself, runs the full build. If you add a new kind of non-code file, it runs the build until you add it to `DOCS_PATTERN` in the workflow.
+
 ## Architecture
 
 The app uses Clean Architecture, and dependencies point inward only: **Presentation → Domain ← Data**. `Application/` is the composition root, the only code that knows all three layers. Everything compiles into one app target, so **the compiler does not enforce these boundaries**. When you add code, check its imports and type references against this table yourself:
