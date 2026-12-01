@@ -78,8 +78,10 @@ Don't copy these patterns. Fixing them is tracked in issue #13, scheduled for wh
 
 ## Build settings that affect how code must be written
 
-- `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is on, together with approachable concurrency. Every type and function is implicitly `@MainActor`, including Domain and Data types, so use cases and repositories run on the main actor unless marked otherwise.
-  - Anything that must run off the main actor needs an explicit `nonisolated`. Examples: `toPersistableModel()`, which is called inside the `LocalDataSourceImpl` actor, and `AppEnvironment.current`.
+- **Swift 6 language mode with complete concurrency checking** on every target (`SWIFT_VERSION = 6.0`, `SWIFT_STRICT_CONCURRENCY = complete`), so data races are compile errors, not warnings. These settings need Xcode 26 or later (a Swift 6.2+ compiler).
+- `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is on for the app target, together with approachable concurrency (`SWIFT_APPROACHABLE_CONCURRENCY = YES`). Every type and function is implicitly `@MainActor`, including Domain and Data types, so use cases and repositories run on the main actor unless marked otherwise.
+  - Code that's called from another actor needs an explicit `nonisolated`. Examples: `toPersistableModel()`, which is called inside the `LocalDataSourceImpl` actor, and `AppEnvironment.current`.
+  - `nonisolated` doesn't move work off the main thread. With approachable concurrency, a `nonisolated async` function runs on its caller's actor. Mark a function `@concurrent` to run it off the main actor.
 - `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`: each file must import every module whose members it uses. That's why the test files use `internal import Foundation`.
 - The project uses file-system-synchronized groups. Any file added under `Chatty/`, `ChattyTests/` or `ChattyUITests/` automatically joins that target, so don't hand-edit `project.pbxproj` to add sources.
   - `Chatty/Info.plist` is excluded from target membership when present. It's the `INFOPLIST_FILE`, merged with the generated keys.
