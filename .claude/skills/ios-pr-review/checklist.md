@@ -86,7 +86,8 @@ Apply the layer table and rules in CLAUDE.md. Cite them in comments instead of r
 ## 6. SwiftUI and performance
 
 - State ownership:
-  - A view that creates its view model uses `@StateObject` (or `@State` for `@Observable`).
+  - View models are `@Observable` and a view owns its view model with `@State` (see CLAUDE.md). Flag a new `ObservableObject` view model, or new Combine plumbing (`CurrentValueSubject`, `.onReceive`) that moves view model state into a view.
+  - `@State` evaluates its initial value each time the view's init runs, so a view model's init must be cheap and start no work, such as a `Task {}`.
   - Injected objects use `@ObservedObject` or a plain property.
   - No observable object is created inside `body`.
 - No side effects in `body` or in a view's `init`. Async work starts in `.task`, which is cancelled automatically, rather than in `onAppear { Task { … } }`.
@@ -97,14 +98,16 @@ Apply the layer table and rules in CLAUDE.md. Cite them in comments instead of r
 
 ## 7. Accessibility and on-screen text
 
-- Image-only buttons and icons have an `accessibilityLabel`. Decorative images are hidden from VoiceOver.
-- Text supports Dynamic Type:
-  - system text styles such as `.font(.body)`;
-  - no fixed point sizes;
-  - layouts wrap instead of cutting off important text.
+Apply CLAUDE.md's "Rules for every screen". A broken rule is Major.
+
+- Every string a user sees or hears comes from `L10n`, including accessibility labels, values and announcements, and view model messages. A string literal in a view or view model breaks the rule.
+- Every interactive element and status message has an identifier from `AccessibilityID`.
+- VoiceOver reads each control as one element, with a label and, where it has state, a value. Image-only buttons and icons have an `accessibilityLabel`. Decorative images are hidden or sit inside their control.
+- A result that appears away from the focused control is announced.
+- Every screen applies `.dismissesKeyboardOnTap()` to its root, and its primary action sits in `.safeAreaInset(edge: .bottom)`.
 - State isn't shown by color alone. Pair color with text, a badge or an accessibility value.
 - Tap targets are at least 44×44 pt.
-- Hardcoded on-screen strings are Minor only, as preparation for localization. Accessibility and polish are scheduled for milestone M4.
+- Dynamic Type support isn't required yet, so don't flag fixed layouts at large text sizes.
 
 ## 8. Naming and readability
 

@@ -15,7 +15,11 @@ struct ChattyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ChatListView(viewModel: dependencies.makeChatListViewModel())
+            AppRootView(viewModel: dependencies.makeAppRootViewModel()) {
+                PhoneNumberEntryView(viewModel: dependencies.makePhoneNumberEntryViewModel())
+            } signedIn: {
+                ChatListView(viewModel: dependencies.makeChatListViewModel())
+            }
         }
     }
 }

@@ -126,3 +126,10 @@ M0 Foundation is in progress:
 - Roadmap and branch protection docs added.
 - Demo backend boundary added.
 - Chat list prototype moved toward production-ready loading, empty, and ordering behavior.
+
+M1 Auth + Profile has started:
+
+- The app follows the auth session: signed-out users see the phone number entry screen, and signed-in users see the chat list.
+- The phone number screen has a country code picker that starts at the phone's region. It offers only India (+91) for now, so every region starts there; more countries go in `CountryCallingCode.supported`.
+- Phone numbers are validated with [PhoneNumberKit](https://github.com/PhoneNumberKit/PhoneNumberKit), the Swift port of Google's libphonenumber. It accepts the number as people type it, including spaces, dashes and a leading `0`, rejects numbers that can't receive a text (landline, toll-free, VoIP), and the app sends it on in E.164 form.
+- Every build uses `DemoAuthRepository` until the Firebase auth data source lands, so any valid phone number gets a code. The demo build starts signed out, and it stays on the phone number screen until the OTP verification screen is added.

@@ -12,13 +12,15 @@ import Foundation
 final class AuthUseCaseImpl: RequestOTPUseCase, VerifyOTPUseCase, ObserveAuthStateUseCase, SignOutUseCase {
 
     private let repository: AuthRepository
+    private let phoneNumberValidator: PhoneNumberValidator
 
-    init(repository: AuthRepository) {
+    init(repository: AuthRepository, phoneNumberValidator: PhoneNumberValidator) {
         self.repository = repository
+        self.phoneNumberValidator = phoneNumberValidator
     }
 
-    func requestOTP(for phoneNumber: String) async -> AuthState {
-        guard let phoneNumber = Self.normalizedPhoneNumber(phoneNumber) else {
+    func requestOTP(for phoneNumber: String, regionCode: String) async -> AuthState {
+        guard let phoneNumber = await phoneNumberValidator.e164MobileNumber(from: phoneNumber, regionCode: regionCode) else {
             return .failed(.invalidPhoneNumber)
         }
         do {
@@ -71,20 +73,6 @@ final class AuthUseCaseImpl: RequestOTPUseCase, VerifyOTPUseCase, ObserveAuthSta
             return .failed(.cancelled)
         }
         return .failed(error as? AuthError ?? .unknown)
-    }
-
-    /// Strips whitespace and `-().` and returns the number in E.164 form (`+`, then 7–15 digits
-    /// not starting with 0), or `nil` if it isn't one.
-    private static func normalizedPhoneNumber(_ input: String) -> String? {
-        let stripped = input.filter { !$0.isWhitespace && !"-().".contains($0) }
-        guard stripped.first == "+" else { return nil }
-        let digits = stripped.dropFirst()
-        guard (7...15).contains(digits.count),
-              digits.first != "0",
-              digits.allSatisfy(\.isASCIIDigit) else {
-            return nil
-        }
-        return stripped
     }
 
     /// Firebase SMS codes, including fixed codes for test numbers, are six digits.
