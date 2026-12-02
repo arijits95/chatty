@@ -59,8 +59,16 @@ The app uses Clean Architecture, and dependencies point inward only: **Presentat
   - View models map entities to display models such as `ChatListItemData`.
   - `AppRootView` picks the top-level screen from the auth state, which `AppRootViewModel` observes through `ObserveAuthStateUseCase`. It takes the signed-out and signed-in screens as view builders, so `ChattyApp` builds them with `AppDependencies` and Presentation never sees the factories.
   - Previews build their view models from fakes defined in Presentation, such as a stub use case. They never use `AppDependencies` or a `Demo…` repository: preview code compiles into the app target, so those references would make Presentation depend on Application or Data.
+- **Application:**
+  - `AppEnvironment.swift` reads `CHATTY_ENVIRONMENT` from Info.plist. The `INFOPLIST_KEY_CHATTY_ENVIRONMENT` build setting sets it: **Debug = `demo`, Release = `production`**. A missing or invalid value falls back to `demo`.
+  - That environment maps to a `BackendKind`: `demo` → `.demo`, and `development`/`production` → `.firebase`.
+  - `AppDependencies` builds the repositories for that backend and exposes `make…ViewModel()` factories. All wiring goes here.
 
-#### Rules for every screen
+Live updates arrive from the repository as an `AsyncStream` (`ChatUpdateEntity`, or `AuthSessionEntity?` for auth). They pass through a use case to the view model.
+
+Auth use cases never throw. They validate the input and return an `AuthState`, and any repository error becomes `.failed(AuthError)`. That means every `AuthRepository` implementation must convert its backend errors (for example Firebase's) into `AuthError`. `requestOTP` takes the phone number as typed plus the region picked on screen, and the repository only ever receives E.164 numbers that passed `PhoneNumberValidator`.
+
+### Rules for every screen
 
 - **Primary action at the bottom.** A screen's main button goes in `.safeAreaInset(edge: .bottom)`. It then sits at the bottom of the screen and rides up above the keyboard.
 - **Tap to dismiss the keyboard.** Every screen applies `.dismissesKeyboardOnTap()` (`PresentationLayer/Common/`) to its root view, so tapping outside a text field closes the keyboard.
@@ -74,14 +82,6 @@ The app uses Clean Architecture, and dependencies point inward only: **Presentat
   - A result that appears away from the focused control, such as an error under a field, is also announced with `AccessibilityNotification.Announcement`.
   - A `Menu`'s items become UIKit menu items, which drop accessibility identifiers. Give them a VoiceOver label, and find them by it.
   - Dynamic Type support isn't required yet.
-- **Application:**
-  - `AppEnvironment.swift` reads `CHATTY_ENVIRONMENT` from Info.plist. The `INFOPLIST_KEY_CHATTY_ENVIRONMENT` build setting sets it: **Debug = `demo`, Release = `production`**. A missing or invalid value falls back to `demo`.
-  - That environment maps to a `BackendKind`: `demo` → `.demo`, and `development`/`production` → `.firebase`.
-  - `AppDependencies` builds the repositories for that backend and exposes `make…ViewModel()` factories. All wiring goes here.
-
-Live updates arrive from the repository as an `AsyncStream` (`ChatUpdateEntity`, or `AuthSessionEntity?` for auth). They pass through a use case to the view model.
-
-Auth use cases never throw. They validate the input and return an `AuthState`, and any repository error becomes `.failed(AuthError)`. `requestOTP` takes the phone number as typed plus the region picked on screen, and the repository only ever receives E.164 numbers that passed `PhoneNumberValidator`. That means every `AuthRepository` implementation must convert its backend errors (for example Firebase's) into `AuthError`.
 
 ### Existing code that breaks these rules
 
