@@ -106,6 +106,7 @@ Don't copy these patterns. Unless an entry names another issue, fixing them is t
 - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` is on for the app target, together with approachable concurrency (`SWIFT_APPROACHABLE_CONCURRENCY = YES`). Every type and function is implicitly `@MainActor`, including Domain and Data types, so use cases and repositories run on the main actor unless marked otherwise.
   - Code that's called from another actor needs an explicit `nonisolated`. Examples: `toPersistableModel()`, which is called inside the `LocalDataSourceImpl` actor, and `AppEnvironment.current`.
   - `nonisolated` doesn't move work off the main thread. With approachable concurrency, a `nonisolated async` function runs on its caller's actor. Mark a function `@concurrent` to run it off the main actor.
+  - Awaiting an `async` function on the same actor doesn't suspend by itself: the code runs on until something actually waits. So expensive synchronous work early in a main-actor call chain, such as loading a large data file, blocks the UI even after a loading state has been set. Put that work in an actor or a `@concurrent` function, and start it early, for example as a preload at launch.
 - `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`: each file must import every module whose members it uses. That's why the test files use `internal import Foundation`.
 - The project uses file-system-synchronized groups. Any file added under `Chatty/`, `ChattyTests/` or `ChattyUITests/` automatically joins that target, so don't hand-edit `project.pbxproj` to add sources.
   - `Chatty/Info.plist` is excluded from target membership when present. It's the `INFOPLIST_FILE`, merged with the generated keys.
@@ -139,5 +140,10 @@ This is a solo-contributor flow (see `docs/PROJECT_BOARD.md`):
 2. Each ticket gets its own branch off `main`, named `feature/<issue#>-<short-name>`.
 3. Each branch gets a small PR that uses `.github/pull_request_template.md` and is scoped to one ticket.
 4. The PR is merged once CI is green. `main` accepts changes only through PRs, and its history is linear, so merge with squash or rebase, never a merge commit. The branch is deleted automatically on merge. The full rules are in `docs/BRANCH_PROTECTION.md`.
+
+**Learning from reviews.**
+- When a review finding holds, from the automated reviewer or a person, fix it.
+- If the finding reflects a pattern rather than a one-off slip, write the rule down in the same PR. Add it to the section of this file that it belongs to, and to `.claude/skills/ios-pr-review/checklist.md`.
+- Fold each lesson into its section instead of keeping a separate log, so this file stays short.
 
 Update the README and docs whenever setup, behavior or architecture changes.

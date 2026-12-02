@@ -48,6 +48,7 @@ Apply the layer table and rules in CLAUDE.md. Cite them in comments instead of r
 
 - `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` makes everything main-actor by default. Flag:
   - heavy work that now runs on the main actor, such as parsing, sorting large collections or disk I/O;
+  - expensive synchronous work early in a main-actor `async` call chain, before anything actually waits. It blocks the UI even after a loading state is set. Suggest moving it into an actor or a `@concurrent` function, and preloading it where possible;
   - code called from another actor, such as inside a `@ModelActor`, that lacks `nonisolated`.
 - `withCheckedContinuation` and `withCheckedThrowingContinuation` resume exactly once on every path, including cancellation and early returns.
 - `AsyncStream`: continuations set `onTermination` to cancel the tasks that produce values, and the stream calls `finish()` when its source ends.
