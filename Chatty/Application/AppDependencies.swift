@@ -11,14 +11,30 @@ import Foundation
 final class AppDependencies {
     let configuration: AppConfiguration
     let chatRepository: ChatRepository
+    let authRepository: AuthRepository
+    /// Shared, so libphonenumber's metadata is loaded only once.
+    let phoneNumberValidator: PhoneNumberValidator = PhoneNumberKitValidator()
 
     init(configuration: AppConfiguration = .current) {
         self.configuration = configuration
         self.chatRepository = Self.makeChatRepository(for: configuration)
+        self.authRepository = Self.makeAuthRepository(for: configuration)
+    }
+
+    func makeAppRootViewModel() -> AppRootViewModelImpl {
+        AppRootViewModelImpl(observeAuthStateUseCase: makeAuthUseCase())
+    }
+
+    func makePhoneNumberEntryViewModel() -> PhoneNumberEntryViewModelImpl {
+        PhoneNumberEntryViewModelImpl(requestOTPUseCase: makeAuthUseCase())
     }
 
     func makeChatListViewModel() -> ChatListViewModelImpl {
         ChatListViewModelImpl(usecase: ChatsUseCaseImpl(repository: chatRepository))
+    }
+
+    private func makeAuthUseCase() -> AuthUseCaseImpl {
+        AuthUseCaseImpl(repository: authRepository, phoneNumberValidator: phoneNumberValidator)
     }
 
     private static func makeChatRepository(for configuration: AppConfiguration) -> ChatRepository {
@@ -29,6 +45,16 @@ final class AppDependencies {
             return ChatRepositoryImpl()
         case .custom:
             return ChatRepositoryImpl()
+        }
+    }
+
+    private static func makeAuthRepository(for configuration: AppConfiguration) -> AuthRepository {
+        switch configuration.backendKind {
+        case .demo:
+            return DemoAuthRepository()
+        case .firebase, .custom:
+            // TODO(#5): Use the Firebase auth repository. Until it exists, every backend signs in with demo auth.
+            return DemoAuthRepository()
         }
     }
 }

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4E50A0032FD0000100A1B2C1 /* PhoneNumberKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4E50A0022FD0000100A1B2C1 /* PhoneNumberKit */; };
 		7C96AB542FBB583700AD34D3 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 7C96AB532FBB583700AD34D3 /* FirebaseAnalytics */; };
 		7C96AB562FBB583700AD34D3 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 7C96AB552FBB583700AD34D3 /* FirebaseAuth */; };
 		7C96AB582FBB583700AD34D3 /* FirebaseAuthCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 7C96AB572FBB583700AD34D3 /* FirebaseAuthCombine-Community */; };
@@ -65,6 +66,7 @@
 				7C96AB582FBB583700AD34D3 /* FirebaseAuthCombine-Community in Frameworks */,
 				7C96AB5C2FBB583700AD34D3 /* FirebaseFirestoreCombine-Community in Frameworks */,
 				7C96AB562FBB583700AD34D3 /* FirebaseAuth in Frameworks */,
+				4E50A0032FD0000100A1B2C1 /* PhoneNumberKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -130,6 +132,7 @@
 				7C96AB572FBB583700AD34D3 /* FirebaseAuthCombine-Community */,
 				7C96AB592FBB583700AD34D3 /* FirebaseFirestore */,
 				7C96AB5B2FBB583700AD34D3 /* FirebaseFirestoreCombine-Community */,
+				4E50A0022FD0000100A1B2C1 /* PhoneNumberKit */,
 			);
 			productName = Chatty;
 			productReference = 6C7A204D2F332829007C2088 /* Chatty.app */;
@@ -215,6 +218,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				7C96AB522FBB583700AD34D3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				4E50A0012FD0000100A1B2C1 /* XCRemoteSwiftPackageReference "PhoneNumberKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6C7A204E2F332829007C2088 /* Products */;
@@ -622,6 +626,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		4E50A0012FD0000100A1B2C1 /* XCRemoteSwiftPackageReference "PhoneNumberKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PhoneNumberKit/PhoneNumberKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.0.15;
+			};
+		};
 		7C96AB522FBB583700AD34D3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -633,6 +645,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		4E50A0022FD0000100A1B2C1 /* PhoneNumberKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E50A0012FD0000100A1B2C1 /* XCRemoteSwiftPackageReference "PhoneNumberKit" */;
+			productName = PhoneNumberKit;
+		};
 		7C96AB532FBB583700AD34D3 /* FirebaseAnalytics */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7C96AB522FBB583700AD34D3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

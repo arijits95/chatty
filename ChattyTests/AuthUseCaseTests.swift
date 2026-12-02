@@ -15,22 +15,24 @@ struct AuthUseCaseTests {
 
     // MARK: - Request OTP
 
-    @Test func requestOTPNormalizesPhoneNumberAndReturnsOTPRequested() async {
+    @Test func requestOTPSendsValidatedNumberAndReturnsOTPRequested() async {
         let repository = MockAuthRepository(requestOTPResult: .success(verification))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let validator = MockPhoneNumberValidator(e164MobileNumber: "+918888888888")
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: validator)
 
-        let state = await sut.requestOTP(for: " +91 (888) 888-8888 ")
+        let state = await sut.requestOTP(for: "088888 88888", regionCode: "IN")
 
         #expect(state == .otpRequested(verification))
+        #expect(validator.validatedInputs.map(\.phoneNumber) == ["088888 88888"])
+        #expect(validator.validatedInputs.map(\.regionCode) == ["IN"])
         #expect(repository.requestedPhoneNumbers == ["+918888888888"])
     }
 
-    @Test(arguments: ["", "8888888888", "+0123456789", "+91 88888 abcde", "+123456", "+1234567890123456"])
-    func requestOTPRejectsInvalidPhoneNumberWithoutCallingRepository(phoneNumber: String) async {
+    @Test func requestOTPRejectsInvalidPhoneNumberWithoutCallingRepository() async {
         let repository = MockAuthRepository()
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator(e164MobileNumber: nil))
 
-        let state = await sut.requestOTP(for: phoneNumber)
+        let state = await sut.requestOTP(for: "12345", regionCode: "IN")
 
         #expect(state == .failed(.invalidPhoneNumber))
         #expect(repository.requestedPhoneNumbers.isEmpty)
@@ -38,27 +40,27 @@ struct AuthUseCaseTests {
 
     @Test func requestOTPPassesThroughRepositoryAuthError() async {
         let repository = MockAuthRepository(requestOTPResult: .failure(AuthError.tooManyRequests))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
-        let state = await sut.requestOTP(for: "+918888888888")
+        let state = await sut.requestOTP(for: "+918888888888", regionCode: "IN")
 
         #expect(state == .failed(.tooManyRequests))
     }
 
     @Test func requestOTPMapsNonAuthErrorsToUnknown() async {
         let repository = MockAuthRepository(requestOTPResult: .failure(UnexpectedError()))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
-        let state = await sut.requestOTP(for: "+918888888888")
+        let state = await sut.requestOTP(for: "+918888888888", regionCode: "IN")
 
         #expect(state == .failed(.unknown))
     }
 
     @Test func requestOTPMapsCancellationToCancelled() async {
         let repository = MockAuthRepository(requestOTPResult: .failure(CancellationError()))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
-        let state = await sut.requestOTP(for: "+918888888888")
+        let state = await sut.requestOTP(for: "+918888888888", regionCode: "IN")
 
         #expect(state == .failed(.cancelled))
     }
@@ -67,7 +69,7 @@ struct AuthUseCaseTests {
 
     @Test func verifyOTPTrimsCodeAndReturnsAuthenticated() async {
         let repository = MockAuthRepository(verifyOTPResult: .success(session))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.verifyOTP(" 123456\n", for: verification)
 
@@ -78,7 +80,7 @@ struct AuthUseCaseTests {
     @Test(arguments: ["", "12345", "1234567", "12a456"])
     func verifyOTPRejectsMalformedCodeWithoutCallingRepository(code: String) async {
         let repository = MockAuthRepository()
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.verifyOTP(code, for: verification)
 
@@ -88,7 +90,7 @@ struct AuthUseCaseTests {
 
     @Test func verifyOTPPassesThroughRepositoryAuthError() async {
         let repository = MockAuthRepository(verifyOTPResult: .failure(AuthError.verificationExpired))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.verifyOTP("123456", for: verification)
 
@@ -97,7 +99,7 @@ struct AuthUseCaseTests {
 
     @Test func verifyOTPMapsNonAuthErrorsToUnknown() async {
         let repository = MockAuthRepository(verifyOTPResult: .failure(UnexpectedError()))
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.verifyOTP("123456", for: verification)
 
@@ -108,7 +110,7 @@ struct AuthUseCaseTests {
 
     @Test func observeAuthStateMapsSessionsToStates() async {
         let repository = MockAuthRepository(sessionUpdates: [nil, session, nil])
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         var states: [AuthState] = []
         for await state in sut.observeAuthState() {
@@ -121,7 +123,7 @@ struct AuthUseCaseTests {
     @Test(.timeLimit(.minutes(1)))
     func cancellingObservationEndsRepositoryStream() async {
         let repository = MockAuthRepository(sessionUpdates: [nil], keepsSessionStreamOpen: true)
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
         var terminations = repository.sessionStreamTerminations.makeAsyncIterator()
 
         let observer = Task {
@@ -138,7 +140,7 @@ struct AuthUseCaseTests {
 
     @Test func signOutReturnsUnauthenticated() async {
         let repository = MockAuthRepository()
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.signOut()
 
@@ -148,7 +150,7 @@ struct AuthUseCaseTests {
 
     @Test func signOutFailureReturnsFailedState() async {
         let repository = MockAuthRepository(signOutError: AuthError.networkUnavailable)
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.signOut()
 
@@ -157,7 +159,7 @@ struct AuthUseCaseTests {
 
     @Test func signOutMapsNonAuthErrorsToUnknown() async {
         let repository = MockAuthRepository(signOutError: UnexpectedError())
-        let sut = AuthUseCaseImpl(repository: repository)
+        let sut = AuthUseCaseImpl(repository: repository, phoneNumberValidator: MockPhoneNumberValidator())
 
         let state = await sut.signOut()
 
@@ -166,6 +168,22 @@ struct AuthUseCaseTests {
 }
 
 private struct UnexpectedError: Error {}
+
+@MainActor
+private final class MockPhoneNumberValidator: PhoneNumberValidator {
+    private let e164MobileNumber: String?
+    private(set) var validatedInputs: [(phoneNumber: String, regionCode: String)] = []
+
+    /// `e164MobileNumber` is returned for every input. `nil` makes every number invalid.
+    init(e164MobileNumber: String? = "+918888888888") {
+        self.e164MobileNumber = e164MobileNumber
+    }
+
+    func e164MobileNumber(from phoneNumber: String, regionCode: String) -> String? {
+        validatedInputs.append((phoneNumber, regionCode))
+        return e164MobileNumber
+    }
+}
 
 private final class MockAuthRepository: AuthRepository {
     private let requestOTPResult: Result<OTPVerificationEntity, any Error>
