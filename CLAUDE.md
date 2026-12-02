@@ -45,7 +45,7 @@ The app uses Clean Architecture, and dependencies point inward only: **Presentat
   - Entities live in `Entities/` and repository protocols in `DataRepositoryProtocol/`.
   - Protocols for other outside capabilities live in `ServiceProtocols/`, and Data implements them. `PhoneNumberValidator` is one: `PhoneNumberKitValidator` checks numbers with libphonenumber's metadata, accepts only numbers that can receive a text (`.mobile`, or `.fixedOrMobile` where a country doesn't tell them apart), and returns E.164.
   - Use-case protocols live in `UseCases/UseCaseProtocols/` and their implementations in `UseCases/UseCaseImplementations/`. One implementation class may conform to several protocols (`ChatsUseCaseImpl`, `AuthUseCaseImpl`).
-  - Use cases depend only on repository protocols.
+  - Use cases depend only on repository protocols and the service protocols in `ServiceProtocols/`.
 - **Data:**
   - Repository implementations conform to Domain protocols and map results to entities at that boundary (`toDomain()`).
   - Remote DTOs are in `RemoteDataSource/DataTransferObjects/`. Local persistence is a SwiftData `@ModelActor` (`LocalDataSourceImpl`) over the `@Model` classes in `LocalDataSource/DataModels/`.
@@ -85,7 +85,7 @@ Auth use cases never throw. They validate the input and return an `AuthState`, a
 
 ### Existing code that breaks these rules
 
-Don't copy these patterns. Fixing them is tracked in issue #13, scheduled for when the chat screen is designed. Don't fix them in passing in other tickets unless asked. Remove each entry once it's fixed.
+Don't copy these patterns. Unless an entry names another issue, fixing them is tracked in issue #13, scheduled for when the chat screen is designed. Don't fix them in passing in other tickets unless asked. Remove each entry once it's fixed.
 
 - `PresentationLayer/ChatListView.swift`: the `#Preview` builds its view model from `AppDependencies`, and the view holds the concrete `ChatListViewModelImpl` instead of the `ChatListViewModel` protocol.
 - `ChatListViewModel` is an `ObservableObject` that publishes through Combine subjects, which `ChatListView` copies into `@State` with `.onReceive`, and its init starts a `Task`. Move it to `@Observable` like the other view models.
@@ -93,6 +93,7 @@ Don't copy these patterns. Fixing them is tracked in issue #13, scheduled for wh
 - `ChatDTO`/`UserDTO.toPersistableModel()` and `UserDataModel.toDTO()` convert remote DTOs and local SwiftData models directly into each other, and `LocalDataSource` takes and returns remote DTOs. Keep the two model sets independent, and do the mapping in the repository.
 - `ChatListItemData(chatEntity:)` assumes `participants.first` is the other person. Deciding which participant that is should be a Domain rule.
 - `ChatRepositoryImpl.observe()` emits hardcoded fake chats, and Release builds use it. Fake data belongs only in `Demo…` repositories.
+- `AppDependencies.makeAuthRepository` returns `DemoAuthRepository` for every backend, so Release builds accept any valid number and sign in with the fixed demo code. Fake auth belongs only in the `demo` build. Fixing it is tracked in #5, which adds the Firebase auth repository.
 
 ### Other project rules (from README, docs and the PR template)
 

@@ -13,12 +13,20 @@ final class AppDependencies {
     let chatRepository: ChatRepository
     let authRepository: AuthRepository
     /// Shared, so libphonenumber's metadata is loaded only once.
-    let phoneNumberValidator: PhoneNumberValidator = PhoneNumberKitValidator()
+    let phoneNumberValidator: PhoneNumberValidator
 
     init(configuration: AppConfiguration = .current) {
         self.configuration = configuration
         self.chatRepository = Self.makeChatRepository(for: configuration)
         self.authRepository = Self.makeAuthRepository(for: configuration)
+
+        let phoneNumberValidator = PhoneNumberKitValidator()
+        self.phoneNumberValidator = phoneNumberValidator
+        // Loads libphonenumber's metadata in the background at launch, so the first Send Code tap
+        // doesn't wait for it. The task finishes on its own once the metadata is in.
+        Task {
+            await phoneNumberValidator.preload()
+        }
     }
 
     func makeAppRootViewModel() -> AppRootViewModelImpl {

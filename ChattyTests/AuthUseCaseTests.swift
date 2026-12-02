@@ -23,8 +23,8 @@ struct AuthUseCaseTests {
         let state = await sut.requestOTP(for: "088888 88888", regionCode: "IN")
 
         #expect(state == .otpRequested(verification))
-        #expect(validator.validatedInputs.map(\.phoneNumber) == ["088888 88888"])
-        #expect(validator.validatedInputs.map(\.regionCode) == ["IN"])
+        #expect(await validator.validatedInputs.map(\.phoneNumber) == ["088888 88888"])
+        #expect(await validator.validatedInputs.map(\.regionCode) == ["IN"])
         #expect(repository.requestedPhoneNumbers == ["+918888888888"])
     }
 
@@ -169,8 +169,7 @@ struct AuthUseCaseTests {
 
 private struct UnexpectedError: Error {}
 
-@MainActor
-private final class MockPhoneNumberValidator: PhoneNumberValidator {
+private actor MockPhoneNumberValidator: PhoneNumberValidator {
     private let e164MobileNumber: String?
     private(set) var validatedInputs: [(phoneNumber: String, regionCode: String)] = []
 

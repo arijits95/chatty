@@ -69,6 +69,10 @@ struct PhoneNumberEntryView<ViewModel: PhoneNumberEntryViewModel>: View {
             .padding()
             .frame(maxHeight: .infinity)
             .background(.fill.tertiary, in: .rect(cornerRadius: 12))
+            .contentShape(.rect(cornerRadius: 12))
+            .onTapGesture {
+                isPhoneNumberFocused = true
+            }
         }
         // Both boxes take the taller one's height.
         .fixedSize(horizontal: false, vertical: true)

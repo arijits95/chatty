@@ -20,7 +20,7 @@ final class AuthUseCaseImpl: RequestOTPUseCase, VerifyOTPUseCase, ObserveAuthSta
     }
 
     func requestOTP(for phoneNumber: String, regionCode: String) async -> AuthState {
-        guard let phoneNumber = phoneNumberValidator.e164MobileNumber(from: phoneNumber, regionCode: regionCode) else {
+        guard let phoneNumber = await phoneNumberValidator.e164MobileNumber(from: phoneNumber, regionCode: regionCode) else {
             return .failed(.invalidPhoneNumber)
         }
         do {

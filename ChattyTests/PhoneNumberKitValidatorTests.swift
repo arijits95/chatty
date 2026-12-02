@@ -28,8 +28,8 @@ struct PhoneNumberKitValidatorTests {
         ("(201) 555-0123", "US", "+12015550123"),
         ("07410 410123", "IN", "+917410410123")
     ])
-    func validMobileNumberReturnsE164(phoneNumber: String, regionCode: String, e164: String) {
-        #expect(sut.e164MobileNumber(from: phoneNumber, regionCode: regionCode) == e164)
+    func validMobileNumberReturnsE164(phoneNumber: String, regionCode: String, e164: String) async {
+        #expect(await sut.e164MobileNumber(from: phoneNumber, regionCode: regionCode) == e164)
     }
 
     @Test(arguments: [
@@ -43,8 +43,8 @@ struct PhoneNumberKitValidatorTests {
         // No country code, and no region to read it in.
         ("98765 43210", "ZZ")
     ])
-    func invalidNumberReturnsNil(phoneNumber: String, regionCode: String) {
-        #expect(sut.e164MobileNumber(from: phoneNumber, regionCode: regionCode) == nil)
+    func invalidNumberReturnsNil(phoneNumber: String, regionCode: String) async {
+        #expect(await sut.e164MobileNumber(from: phoneNumber, regionCode: regionCode) == nil)
     }
 
     @Test(arguments: [
@@ -60,7 +60,16 @@ struct PhoneNumberKitValidatorTests {
         // Toll-free
         ("(800) 234-5678", "US")
     ])
-    func validNumberThatCantReceiveTextsReturnsNil(phoneNumber: String, regionCode: String) {
-        #expect(sut.e164MobileNumber(from: phoneNumber, regionCode: regionCode) == nil)
+    func validNumberThatCantReceiveTextsReturnsNil(phoneNumber: String, regionCode: String) async {
+        #expect(await sut.e164MobileNumber(from: phoneNumber, regionCode: regionCode) == nil)
+    }
+
+    @Test func validatesTheSameAfterPreload() async {
+        await sut.preload()
+        // A second preload is a no-op.
+        await sut.preload()
+
+        #expect(await sut.e164MobileNumber(from: "98765 43210", regionCode: "IN") == "+919876543210")
+        #expect(await sut.e164MobileNumber(from: "011 2345 6789", regionCode: "IN") == nil)
     }
 }
